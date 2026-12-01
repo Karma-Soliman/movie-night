@@ -134,3 +134,25 @@
 
 #### 3. Why are NEXT_PUBLIC_MOVIES_API_URL and CORS no longer needed? What does POST /api/movies return, and why?
 * The browser now calls `/api/movies` on the same origin as the page, so no separate API address or CORS permission is needed. POST returns 405 Method Not Allowed with an empty body because the route only defines a GET handler.
+
+## Lab 5, part 2
+
+#### 1. Why does the API validate the rating even though the form only offers 1 to 5? Give a command that sends 7.
+
+* Anyone can call the API without using the form, so the server must check the input itself. For example:
+
+```bash
+curl -i -X POST -H "Content-Type: application/json" \
+  -d '{"author":"Sam","rating":7,"text":"Great dream heist."}' \
+  http://localhost:3001/api/movies/2/reviews
+```
+
+* This returns 422 because 7 is outside the allowed range.
+
+#### 2. What happens without revalidatePath, and what does router.refresh() do and not do?
+
+* The review is saved in the file, but the static page keeps showing its old list without `revalidatePath`. `router.refresh()` requests the page again without a full browser reload. It does not invalidate the server cache itself, so the handler also needs `revalidatePath`.
+
+#### 3. When Prisma replaces data/*.json, which files change and which do not?
+
+* The data access code in `lib/movies.ts` changes to use Prisma instead of JSON files. Prisma also needs its schema and setup. The pages, components, validation and API handlers keep using the same functions, so they do not need to change.
