@@ -156,3 +156,23 @@ curl -i -X POST -H "Content-Type: application/json" \
 #### 3. When Prisma replaces data/*.json, which files change and which do not?
 
 * The data access code in `lib/movies.ts` changes to use Prisma instead of JSON files. Prisma also needs its schema and setup. The pages, components, validation and API handlers keep using the same functions, so they do not need to change.
+
+## Lab 6
+
+#### 1. Why does addVote not read the count, add one, then write it?
+
+* Two requests could read the same count and overwrite each other's votes. Prisma's `upsert` with `increment` updates the count in one database statement, so simultaneous votes are not lost.
+
+#### 2. After git clone on a new computer, which commands create the database and fill it, and in which order?
+
+* With Docker running, run these from the project root. `npm ci` also generates the Prisma client through `postinstall`; the migration creates the tables and the seed fills them.
+
+```bash
+cp .env.example .env
+docker compose up -d
+npm ci
+npx prisma migrate dev
+npm run reset-data
+```
+
+* Make sure the port in `.env` matches the host port in `compose.yaml` (5433 on this computer).
